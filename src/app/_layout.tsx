@@ -1,13 +1,13 @@
 import * as Notifications from "expo-notifications";
 import {
+  router,
   Stack,
-  useRouter,
 } from "expo-router";
 import {
   useEffect,
-  useRef,
   useState,
 } from "react";
+import { Platform } from "react-native";
 
 import {
   AuthProvider,
@@ -15,92 +15,94 @@ import {
 } from "../contexts/AuthContext";
 import { RequestsProvider } from "../contexts/RequestsContext";
 
-function NotificationNavigationHandler() {
-  const router = useRouter();
+type NotificationData = {
+  sessionId?: unknown;
+  type?: unknown;
+};
+
+function AppNavigator() {
   const { user, loading } = useAuth();
 
-  const [
-    pendingSessionId,
-    setPendingSessionId,
-  ] = useState<string | null>(null);
+  const [pendingSessionId, setPendingSessionId] =
+    useState<string | null>(null);
 
-  const lastNotificationId =
-    useRef<string | null>(null);
-
-  useEffect(() => {
-    function receiveNotification(
-      response: Notifications.NotificationResponse
+  /*
+   * Récupère l’identifiant de la séance contenu
+   * dans la notification.
+   */
+  const handleNotificationData = (
+    data: NotificationData | undefined
+  ) => {
+    if (
+      data?.type !== "session-reminder" ||
+      typeof data.sessionId !== "string" ||
+      data.sessionId.trim() === ""
     ) {
-      const notificationId =
-        response.notification.request.identifier;
-
-      if (
-        lastNotificationId.current ===
-        notificationId
-      ) {
-        return;
-      }
-
-      const data =
-        response.notification.request.content
-          .data ?? {};
-
-      const sessionId = data.sessionId;
-      const notificationType = data.type;
-
-      if (
-        notificationType !==
-          "session-reminder" ||
-        typeof sessionId !== "string" ||
-        sessionId.trim() === ""
-      ) {
-        return;
-      }
-
-      lastNotificationId.current =
-        notificationId;
-
-      /*
-       * On conserve la séance jusqu’à ce que
-       * Firebase ait restauré la connexion.
-       */
-      setPendingSessionId(sessionId);
+      return;
     }
 
-    async function checkLastNotification() {
+    setPendingSessionId(data.sessionId);
+  };
+
+  useEffect(() => {
+    /*
+     * expo-notifications ne permet pas de lire
+     * les réponses aux notifications sur le Web.
+     */
+    if (Platform.OS === "web") {
+      return;
+    }
+
+    let isMounted = true;
+
+    const checkLastNotification = async () => {
       try {
         const response =
           await Notifications
             .getLastNotificationResponseAsync();
 
-        if (response) {
-          receiveNotification(response);
+        if (!isMounted || !response) {
+          return;
         }
+
+        const data =
+          response.notification.request.content
+            .data as NotificationData;
+
+        handleNotificationData(data);
       } catch (error) {
         console.error(
           "Impossible de lire la notification :",
           error
         );
       }
-    }
+    };
 
     checkLastNotification();
 
     const subscription =
       Notifications
         .addNotificationResponseReceivedListener(
-          receiveNotification
+          (response) => {
+            const data =
+              response.notification.request.content
+                .data as NotificationData;
+
+            handleNotificationData(data);
+          }
         );
 
     return () => {
+      isMounted = false;
       subscription.remove();
     };
   }, []);
 
+  /*
+   * Attend la restauration de la connexion Firebase
+   * avant d’ouvrir la séance.
+   */
   useEffect(() => {
-    /*
-     * On attend la fin du chargement Firebase.
-     */
     if (
       loading ||
       !user ||
@@ -120,90 +122,94 @@ function NotificationNavigationHandler() {
       },
     });
 
-    Notifications
-      .clearLastNotificationResponseAsync()
-      .catch((error) => {
-        console.warn(
-          "Impossible d’effacer la notification :",
-          error
-        );
-      });
+    /*
+     * Cette méthode n’existe pas sur le Web.
+     */
+    if (Platform.OS !== "web") {
+      Notifications
+        .clearLastNotificationResponseAsync()
+        .catch((error) => {
+          console.warn(
+            "La notification n’a pas pu être effacée :",
+            error
+          );
+        });
+    }
   }, [
     loading,
     user,
     pendingSessionId,
-    router,
   ]);
 
-  return null;
+  return (
+    <RequestsProvider>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        <Stack.Screen name="login" />
+
+        <Stack.Screen name="register" />
+
+        <Stack.Screen name="(tabs)" />
+
+        <Stack.Screen
+          name="member/[id]"
+          options={{
+            headerShown: true,
+            title: "Profil du membre",
+            headerStyle: {
+              backgroundColor: "#12355B",
+            },
+            headerTintColor: "#FFFFFF",
+          }}
+        />
+
+        <Stack.Screen
+          name="request/[id]"
+          options={{
+            headerShown: true,
+            title: "Proposer une séance",
+            headerStyle: {
+              backgroundColor: "#12355B",
+            },
+            headerTintColor: "#FFFFFF",
+          }}
+        />
+
+        <Stack.Screen
+          name="chat/[id]"
+          options={{
+            headerShown: true,
+            title: "Conversation",
+            headerStyle: {
+              backgroundColor: "#12355B",
+            },
+            headerTintColor: "#FFFFFF",
+          }}
+        />
+
+        <Stack.Screen
+          name="session/[id]"
+          options={{
+            headerShown: true,
+            title: "Détails de la séance",
+            headerStyle: {
+              backgroundColor: "#12355B",
+            },
+            headerTintColor: "#FFFFFF",
+          }}
+        />
+      </Stack>
+    </RequestsProvider>
+  );
 }
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RequestsProvider>
-        <NotificationNavigationHandler />
-
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        >
-          <Stack.Screen name="login" />
-
-          <Stack.Screen name="register" />
-
-          <Stack.Screen name="(tabs)" />
-
-          <Stack.Screen
-            name="member/[id]"
-            options={{
-              headerShown: true,
-              title: "Profil du membre",
-              headerStyle: {
-                backgroundColor: "#12355B",
-              },
-              headerTintColor: "#FFFFFF",
-            }}
-          />
-
-          <Stack.Screen
-            name="request/[id]"
-            options={{
-              headerShown: true,
-              title: "Proposer une séance",
-              headerStyle: {
-                backgroundColor: "#12355B",
-              },
-              headerTintColor: "#FFFFFF",
-            }}
-          />
-
-          <Stack.Screen
-            name="session/[id]"
-            options={{
-              headerShown: true,
-              title: "Détails de la séance",
-              headerStyle: {
-                backgroundColor: "#12355B",
-              },
-              headerTintColor: "#FFFFFF",
-            }}
-          />
-
-          <Stack.Screen
-            name="chat/[id]"
-            options={{
-              headerShown: true,
-              title: "Conversation",
-              headerStyle: {
-                backgroundColor: "#12355B",
-              },
-              headerTintColor: "#FFFFFF",
-            }}
-          />
-        </Stack>
-      </RequestsProvider>
+      <AppNavigator />
     </AuthProvider>
   );
 }

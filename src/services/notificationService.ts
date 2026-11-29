@@ -303,3 +303,38 @@ export async function getAllSessionReminders(): Promise<
     }
   );
 }
+export async function cleanupExpiredSessionReminders(): Promise<void> {
+  const reminders =
+    await getAllSessionReminders();
+
+  const currentTime = Date.now();
+
+  const expiredReminders =
+    reminders.filter((reminder) => {
+      try {
+        const sessionDate =
+          createSessionDate(
+            reminder.sessionDate,
+            reminder.sessionTime
+          );
+
+        return (
+          sessionDate.getTime() <= currentTime
+        );
+      } catch {
+        /*
+         * Un rappel contenant une date invalide
+         * doit également être supprimé.
+         */
+        return true;
+      }
+    });
+
+  await Promise.all(
+    expiredReminders.map((reminder) =>
+      cancelSessionReminder(
+        reminder.sessionId
+      )
+    )
+  );
+}

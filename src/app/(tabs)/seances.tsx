@@ -22,6 +22,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useRequests } from "../../contexts/RequestsContext";
 import {
   cancelSessionReminder,
+  cleanupExpiredSessionReminders,
   getAllSessionReminders,
   scheduleSessionReminder,
   SessionReminder,
@@ -209,30 +210,32 @@ export default function SessionsScreen() {
   ];
 
   const loadReminders = useCallback(async () => {
-    try {
-      setRemindersLoading(true);
+  try {
+    setRemindersLoading(true);
 
-      const storedReminders =
-        await getAllSessionReminders();
+    await cleanupExpiredSessionReminders();
 
-      const remindersBySession =
-        storedReminders.reduce<
-          Record<string, SessionReminder>
-        >((result, reminder) => {
-          result[reminder.sessionId] = reminder;
-          return result;
-        }, {});
+    const storedReminders =
+      await getAllSessionReminders();
 
-      setReminders(remindersBySession);
-    } catch (loadError) {
-      console.error(
-        "Erreur pendant le chargement des rappels :",
-        loadError
-      );
-    } finally {
-      setRemindersLoading(false);
-    }
-  }, []);
+    const remindersBySession =
+      storedReminders.reduce<
+        Record<string, SessionReminder>
+      >((result, reminder) => {
+        result[reminder.sessionId] = reminder;
+        return result;
+      }, {});
+
+    setReminders(remindersBySession);
+  } catch (loadError) {
+    console.error(
+      "Erreur pendant le chargement des rappels :",
+      loadError
+    );
+  } finally {
+    setRemindersLoading(false);
+  }
+}, []);
 
   useFocusEffect(
     useCallback(() => {
