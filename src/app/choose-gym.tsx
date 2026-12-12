@@ -1,56 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
+import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    FlatList,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 
-type Gym = {
-  id: string;
-  name: string;
-  city: string;
-  address: string;
-  latitude: number;
-  longitude: number;
-};
+import { Gym, gyms } from "../data/gyms";
 
 type GymWithDistance = Gym & {
   distance?: number;
 };
-
-const gyms: Gym[] = [
-  {
-    id: "1",
-    name: "Campus Gym SQY",
-    city: "Guyancourt",
-    address: "Saint-Quentin-en-Yvelines",
-    latitude: 48.77,
-    longitude: 2.08,
-  },
-  {
-    id: "2",
-    name: "Move Fitness Paris",
-    city: "Paris",
-    address: "Centre de Paris",
-    latitude: 48.86,
-    longitude: 2.35,
-  },
-  {
-    id: "3",
-    name: "Fitness Boulogne",
-    city: "Boulogne-Billancourt",
-    address: "Boulogne-Billancourt",
-    latitude: 48.8352,
-    longitude: 2.2411,
-  },
-];
 
 function calculateDistance(
   firstLatitude: number,
@@ -82,6 +49,7 @@ function calculateDistance(
 }
 
 export default function ChooseGymScreen() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
 
   const [position, setPosition] =
@@ -185,6 +153,22 @@ export default function ChooseGymScreen() {
     );
   };
 
+  const validateGym = () => {
+    if (!selectedGym) {
+      setInformation(
+        "Choisissez une salle avant de continuer."
+      );
+      return;
+    }
+
+    router.replace({
+      pathname: "/(tabs)/profil",
+      params: {
+        gym: selectedGym.name,
+      },
+    });
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.introduction}>
@@ -270,6 +254,23 @@ export default function ChooseGymScreen() {
             {Math.round(position.accuracy ?? 0)} m
           </Text>
         </View>
+      )}
+
+      {selectedGym && (
+        <Pressable
+          style={styles.validateButton}
+          onPress={validateGym}
+        >
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={21}
+            color="#FFFFFF"
+          />
+
+          <Text style={styles.validateButtonText}>
+            Valider {selectedGym.name}
+          </Text>
+        </Pressable>
       )}
 
       <Text style={styles.sectionTitle}>
@@ -567,5 +568,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: "center",
     paddingBottom: 8,
+  },
+
+  validateButton: {
+    minHeight: 50,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#22C55E",
+    borderRadius: 11,
+    marginTop: 14,
+  },
+
+  validateButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
