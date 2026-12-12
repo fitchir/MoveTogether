@@ -7,7 +7,7 @@ import {
     query,
     QuerySnapshot,
     serverTimestamp,
-    updateDoc,
+    writeBatch,
     where,
 } from "firebase/firestore";
 
@@ -32,12 +32,71 @@ export async function createTrainingRequest(
 }
 
 export async function changeRequestStatus(
-  requestId: string,
+  request: TrainingRequest,
   status: RequestStatus
 ) {
-  await updateDoc(doc(db, "requests", requestId), {
-    status,
-  });
+  const batch = writeBatch(db);
+
+  const requestReference = doc(
+    db,
+    "requests",
+    request.id
+  );
+
+  batch.update(requestReference, { status });
+
+  if (status === "accepted") {
+    const participantIds = [
+      request.senderId,
+      request.receiverId,
+    ].sort();
+
+    const relationshipId =
+      participantIds.join("_");
+
+    const relationshipReference = doc(
+      db,
+      "relationships",
+      relationshipId
+    );
+
+    const sessionReference = doc(
+      db,
+      "sessions",
+      request.id
+    );
+
+    batch.set(
+      relationshipReference,
+      {
+        participantIds,
+        latestRequestId: request.id,
+        updatedAt: serverTimestamp(),
+        createdAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    batch.set(sessionReference, {
+      requestId: request.id,
+      relationshipId,
+      participantIds,
+      senderId: request.senderId,
+      senderName: request.senderName,
+      receiverId: request.receiverId,
+      receiverName: request.receiverName,
+      activity: request.activity,
+      date: request.date,
+      startTime: request.startTime,
+      endTime: request.endTime,
+      message: request.message,
+      status: "planned",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  await batch.commit();
 }
 
 function convertSnapshot(

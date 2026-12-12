@@ -1,0 +1,305 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated()
+        && request.auth.uid == userId;
+    }
+
+    function isRequestParticipant() {
+      return isAuthenticated()
+        && (
+          resource.data.senderId == request.auth.uid
+          || resource.data.receiverId == request.auth.uid
+        );
+    }
+
+    function acceptedRequestAllowsMessage(requestId) {
+      let requestPath =
+        /databases/$(database)/documents/requests/$(requestId);
+
+      return exists(requestPath)
+        && get(requestPath).data.status == "accepted"
+        && (
+          (
+            get(requestPath).data.senderId
+              == request.resource.data.senderId
+            && get(requestPath).data.receiverId
+              == request.resource.data.receiverId
+          )
+          ||
+          (
+            get(requestPath).data.senderId
+              == request.resource.data.receiverId
+            && get(requestPath).data.receiverId
+              == request.resource.data.senderId
+          )
+        );
+    }
+
+    function acceptedRequestAfterAllowsParticipants(
+      requestId,
+      participantIds
+    ) {
+      let requestPath =
+        /databases/$(database)/documents/requests/$(requestId);
+      let trainingRequest = getAfter(requestPath).data;
+
+      return existsAfter(requestPath)
+        && trainingRequest.status == "accepted"
+        && trainingRequest.receiverId == request.auth.uid
+        && participantIds is list
+        && participantIds.size() == 2
+        && participantIds.hasAll([
+          trainingRequest.senderId,
+          trainingRequest.receiverId
+        ]);
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isOwner(userId);
+    }
+
+    match /requests/{requestId} {
+      allow create:
+        if isAuthenticated()
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.receiverId != request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.keys().hasAll([
+          "senderId",
+          "senderName",
+          "receiverId",
+          "receiverName",
+          "activity",
+          "date",
+          "startTime",
+          "endTime",
+          "message",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "senderId",
+          "senderName",
+          "receiverId",
+          "receiverName",
+          "activity",
+          "date",
+          "startTime",
+          "endTime",
+          "message",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.senderId is string
+        && request.resource.data.senderName is string
+        && request.resource.data.receiverId is string
+        && request.resource.data.receiverName is string
+        && request.resource.data.activity is string
+        && request.resource.data.date is string
+        && request.resource.data.startTime is string
+        && request.resource.data.endTime is string
+        && request.resource.data.message is string
+        && request.resource.data.createdAt is timestamp;
+
+      allow read: if isRequestParticipant();
+
+      allow update:
+        if isAuthenticated()
+        && resource.data.receiverId == request.auth.uid
+        && resource.data.status == "pending"
+        && request.resource.data.status in [
+          "accepted",
+          "rejected"
+        ]
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly(["status"]);
+
+      allow delete:
+        if isAuthenticated()
+        && resource.data.senderId == request.auth.uid
+        && resource.data.status == "pending";
+    }
+
+    match /relationships/{relationshipId} {
+      allow create, update:
+        if isAuthenticated()
+        && request.resource.data.keys().hasAll([
+          "participantIds",
+          "latestRequestId",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "participantIds",
+          "latestRequestId",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.latestRequestId is string
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && acceptedRequestAfterAllowsParticipants(
+          request.resource.data.latestRequestId,
+          request.resource.data.participantIds
+        );
+
+      allow read:
+        if isAuthenticated()
+        && resource.data.participantIds is list
+        && request.auth.uid in resource.data.participantIds;
+
+      allow delete: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow create:
+        if isAuthenticated()
+        && sessionId == request.resource.data.requestId
+        && request.resource.data.keys().hasAll([
+          "requestId",
+          "relationshipId",
+          "participantIds",
+          "senderId",
+          "senderName",
+          "receiverId",
+          "receiverName",
+          "activity",
+          "date",
+          "startTime",
+          "endTime",
+          "message",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "requestId",
+          "relationshipId",
+          "participantIds",
+          "senderId",
+          "senderName",
+          "receiverId",
+          "receiverName",
+          "activity",
+          "date",
+          "startTime",
+          "endTime",
+          "message",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.status == "planned"
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && acceptedRequestAfterAllowsParticipants(
+          request.resource.data.requestId,
+          request.resource.data.participantIds
+        )
+        && request.resource.data.senderId
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.senderId
+        && request.resource.data.senderName
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.senderName
+        && request.resource.data.receiverId
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.receiverId
+        && request.resource.data.receiverName
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.receiverName
+        && request.resource.data.activity
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.activity
+        && request.resource.data.date
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.date
+        && request.resource.data.startTime
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.startTime
+        && request.resource.data.endTime
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.endTime
+        && request.resource.data.message
+          == getAfter(
+            /databases/$(database)/documents/requests/$(request.resource.data.requestId)
+          ).data.message;
+
+      allow read:
+        if isAuthenticated()
+        && resource.data.participantIds is list
+        && request.auth.uid in resource.data.participantIds;
+
+      allow update, delete: if false;
+    }
+
+    match /messages/{messageId} {
+      allow create:
+        if isAuthenticated()
+        && request.resource.data.keys().hasAll([
+          "conversationId",
+          "requestId",
+          "senderId",
+          "receiverId",
+          "participantIds",
+          "text",
+          "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "conversationId",
+          "requestId",
+          "senderId",
+          "receiverId",
+          "participantIds",
+          "text",
+          "createdAt"
+        ])
+        && request.resource.data.conversationId is string
+        && request.resource.data.requestId is string
+        && request.resource.data.senderId is string
+        && request.resource.data.receiverId is string
+        && request.resource.data.participantIds is list
+        && request.resource.data.text is string
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.senderId
+          != request.resource.data.receiverId
+        && request.resource.data.participantIds.size() == 2
+        && request.resource.data.participantIds.hasAll([
+          request.resource.data.senderId,
+          request.resource.data.receiverId
+        ])
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && acceptedRequestAllowsMessage(
+          request.resource.data.requestId
+        );
+
+      allow read:
+        if isAuthenticated()
+        && resource.data.participantIds is list
+        && request.auth.uid in resource.data.participantIds;
+
+      allow update, delete: if false;
+    }
+  }
+}

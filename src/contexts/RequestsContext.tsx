@@ -159,8 +159,18 @@ export function RequestsProvider({
     requestId: string,
     status: RequestStatus
   ) => {
+    const request = requests.find(
+      (item) => item.id === requestId
+    );
+
+    if (!request) {
+      throw new Error(
+        "La demande est introuvable."
+      );
+    }
+
     await changeRequestStatus(
-      requestId,
+      request,
       status
     );
   };
