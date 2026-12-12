@@ -20,6 +20,7 @@ import {
 import MemberCard from "../../components/MemberCard";
 import { useAuth } from "../../contexts/AuthContext";
 import { getMembers } from "../../services/memberService";
+import { getUserProfile } from "../../services/profileService";
 import {
   colors,
   radius,
@@ -32,6 +33,7 @@ export default function MembersScreen() {
   const { user } = useAuth();
 
   const [members, setMembers] = useState<Member[]>([]);
+  const [currentGym, setCurrentGym] = useState("");
   const [search, setSearch] = useState("");
   const [selectedActivity, setSelectedActivity] =
     useState("Tous");
@@ -59,8 +61,20 @@ export default function MembersScreen() {
 
         setError("");
 
+        const profile =
+          await getUserProfile(user.uid);
+
+        const gym = profile?.gym.trim() ?? "";
+
+        setCurrentGym(gym);
+
+        if (gym === "") {
+          setMembers([]);
+          return;
+        }
+
         const firestoreMembers =
-          await getMembers(user.uid);
+          await getMembers(user.uid, gym);
 
         setMembers(firestoreMembers);
       } catch (loadError) {
@@ -115,9 +129,17 @@ export default function MembersScreen() {
         member.name
           .toLowerCase()
           .includes(normalizedSearch) ||
+        member.city
+          .toLowerCase()
+          .includes(normalizedSearch) ||
         member.activity
           .toLowerCase()
           .includes(normalizedSearch) ||
+        member.sports.some((sport) =>
+          sport
+            .toLowerCase()
+            .includes(normalizedSearch)
+        ) ||
         member.gym
           .toLowerCase()
           .includes(normalizedSearch);
@@ -209,7 +231,9 @@ export default function MembersScreen() {
             </Text>
 
             <Text style={styles.subtitle}>
-              Membres disponibles sur MoveTogether
+              {currentGym
+                ? `Membres de ${currentGym}`
+                : "Choisissez d’abord votre salle dans le profil"}
             </Text>
 
             <View style={styles.searchContainer}>
@@ -307,7 +331,9 @@ export default function MembersScreen() {
 
             <Text style={styles.emptyText}>
               {members.length === 0
-                ? "Les nouveaux membres apparaîtront ici après leur inscription."
+                ? currentGym
+                  ? `Aucun autre membre n’est encore inscrit à ${currentGym}.`
+                  : "Renseignez une salle dans votre profil pour découvrir ses membres."
                 : "Modifiez votre recherche ou choisissez une autre activité."}
             </Text>
 

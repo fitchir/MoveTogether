@@ -3,6 +3,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
+  where,
 } from "firebase/firestore";
 
 import { Member } from "../types/member";
@@ -30,14 +32,19 @@ function convertToMember(
 }
 
 export async function getMembers(
-  currentUserId: string
+  currentUserId: string,
+  currentUserGym: string
 ): Promise<Member[]> {
+  const membersQuery = query(
+    collection(db, "users"),
+    where("gym", "==", currentUserGym)
+  );
+
   const snapshot = await getDocs(
-    collection(db, "users")
+    membersQuery
   );
 
   return snapshot.docs
-    // Supprime temporairement cette ligne pour voir ton profil.
     .filter((document) => document.id !== currentUserId)
     .map((document) =>
       convertToMember(document.id, document.data())
