@@ -52,7 +52,9 @@ export default function ProfileScreen() {
   const [firstname, setFirstname] = useState(
     user?.displayName ?? ""
   );
+  const [city, setCity] = useState("");
   const [activity, setActivity] = useState("");
+  const [sportsText, setSportsText] = useState("");
   const [level, setLevel] = useState("");
   const [goal, setGoal] = useState("");
   const [availability, setAvailability] =
@@ -74,7 +76,9 @@ export default function ProfileScreen() {
     profile: ProfileData
   ) => {
     setFirstname(profile.firstname);
+    setCity(profile.city);
     setActivity(profile.activity);
+    setSportsText(profile.sports.join(", "));
     setLevel(profile.level);
     setGoal(profile.goal);
     setAvailability(profile.availability);
@@ -130,20 +134,35 @@ export default function ProfileScreen() {
 
   const saveProfile = async () => {
     const cleanFirstname = firstname.trim();
+    const cleanCity = city.trim();
     const cleanActivity = activity.trim();
+    const cleanSports = sportsText
+      .split(",")
+      .map((sport) => sport.trim())
+      .filter(
+        (sport, index, sports) =>
+          sport !== "" &&
+          sports.findIndex(
+            (item) =>
+              item.toLocaleLowerCase() ===
+              sport.toLocaleLowerCase()
+          ) === index
+      );
     const cleanGoal = goal.trim();
     const cleanAvailability =
       availability.trim();
 
     if (
       cleanFirstname === "" ||
+      cleanCity === "" ||
       cleanActivity === "" ||
+      cleanSports.length === 0 ||
       level === "" ||
       selectedGym === ""
     ) {
       Alert.alert(
         "Profil incomplet",
-        "Veuillez remplir le prénom, l’activité, le niveau et la salle."
+        "Veuillez remplir le prénom, la ville, l’activité préférée, les sports pratiqués, le niveau et la salle."
       );
       return;
     }
@@ -159,7 +178,9 @@ export default function ProfileScreen() {
     const updatedProfile: ProfileData = {
       firstname: cleanFirstname,
       email: user.email ?? "",
+      city: cleanCity,
       activity: cleanActivity,
+      sports: cleanSports,
       level,
       goal: cleanGoal,
       availability: cleanAvailability,
@@ -330,6 +351,29 @@ export default function ProfileScreen() {
             </View>
 
             <Text style={styles.label}>
+              Ville *
+            </Text>
+
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="business-outline"
+                size={20}
+                color={colors.textMuted}
+              />
+
+              <TextInput
+                style={styles.input}
+                value={city}
+                onChangeText={setCity}
+                placeholder="Exemple : Boulogne-Billancourt"
+                placeholderTextColor={
+                  colors.placeholder
+                }
+                autoCapitalize="words"
+              />
+            </View>
+
+            <Text style={styles.label}>
               Activité préférée *
             </Text>
 
@@ -345,6 +389,28 @@ export default function ProfileScreen() {
                 value={activity}
                 onChangeText={setActivity}
                 placeholder="Exemple : Musculation"
+                placeholderTextColor={
+                  colors.placeholder
+                }
+              />
+            </View>
+
+            <Text style={styles.label}>
+              Sports pratiqués *
+            </Text>
+
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="fitness-outline"
+                size={20}
+                color={colors.textMuted}
+              />
+
+              <TextInput
+                style={styles.input}
+                value={sportsText}
+                onChangeText={setSportsText}
+                placeholder="Musculation, Cardio, Yoga"
                 placeholderTextColor={
                   colors.placeholder
                 }
@@ -557,10 +623,24 @@ export default function ProfileScreen() {
               </Text>
 
               <ProfileInformation
+                icon="business-outline"
+                label="Ville"
+                value={city || "Non renseignée"}
+              />
+
+              <ProfileInformation
                 icon="barbell-outline"
                 label="Activité préférée"
                 value={
                   activity || "Non renseignée"
+                }
+              />
+
+              <ProfileInformation
+                icon="fitness-outline"
+                label="Sports pratiqués"
+                value={
+                  sportsText || "Non renseignés"
                 }
               />
 
@@ -681,6 +761,8 @@ export default function ProfileScreen() {
 type ProfileInformationProps = {
   icon:
     | "barbell-outline"
+    | "business-outline"
+    | "fitness-outline"
     | "trending-up-outline"
     | "flag-outline"
     | "time-outline"

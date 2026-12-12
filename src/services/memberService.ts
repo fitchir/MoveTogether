@@ -1,8 +1,8 @@
 import {
-    collection,
-    doc,
-    getDoc,
-    getDocs,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
 } from "firebase/firestore";
 
 import { Member } from "../types/member";
@@ -15,7 +15,13 @@ function convertToMember(
   return {
     id,
     name: data.firstname ?? "Utilisateur",
+    city: data.city ?? "Non renseignée",
     activity: data.activity ?? "Non renseignée",
+    sports: Array.isArray(data.sports)
+      ? data.sports
+      : data.activity
+        ? [data.activity]
+        : [],
     level: data.level ?? "Non renseigné",
     availability: data.availability ?? "Non renseignée",
     gym: data.gym ?? "Non renseignée",
