@@ -35,6 +35,8 @@ export default function MemberCard({
 
   return (
     <View style={styles.card}>
+      <View style={styles.cardAccent} />
+
       <View style={styles.topSection}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>
@@ -67,6 +69,7 @@ export default function MemberCard({
         </View>
 
         <View style={styles.levelBadge}>
+          <View style={styles.levelDot} />
           <Text style={styles.levelText}>
             {member.level}
           </Text>
@@ -143,11 +146,26 @@ export default function MemberCard({
 
 const styles = StyleSheet.create({
   card: {
+    position: "relative",
+    overflow: "hidden",
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
     marginBottom: spacing.md,
     ...shadows.card,
+  },
+
+  cardAccent: {
+    position: "absolute",
+    left: 0,
+    top: spacing.xl,
+    width: 4,
+    height: 50,
+    backgroundColor: colors.secondary,
+    borderTopRightRadius: 4,
+    borderBottomRightRadius: 4,
   },
 
   topSection: {
@@ -156,12 +174,14 @@ const styles = StyleSheet.create({
   },
 
   avatar: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: colors.secondary,
+    borderWidth: 4,
+    borderColor: colors.secondaryLight,
   },
 
   avatarText: {
@@ -195,7 +215,9 @@ const styles = StyleSheet.create({
   },
 
   levelBadge: {
-    backgroundColor: colors.background,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.primarySoft,
     borderRadius: radius.round,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
@@ -206,6 +228,14 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 12,
     fontWeight: "600",
+  },
+
+  levelDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.secondary,
+    marginRight: 6,
   },
 
   divider: {
@@ -254,9 +284,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: colors.primary,
-    borderRadius: radius.md,
+    borderRadius: radius.round,
     paddingVertical: spacing.md,
-    marginTop: spacing.lg,
+    marginTop: spacing.xl,
   },
 
   pressedButton: {

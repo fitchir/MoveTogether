@@ -226,15 +226,27 @@ export default function MembersScreen() {
         ]}
         ListHeaderComponent={
           <View>
-            <Text style={styles.title}>
-              Trouve ton partenaire
-            </Text>
+            <View style={styles.introRow}>
+              <View style={styles.introIcon}>
+                <Ionicons
+                  name="people"
+                  size={23}
+                  color={colors.secondary}
+                />
+              </View>
 
-            <Text style={styles.subtitle}>
-              {currentGym
-                ? `Membres de ${currentGym}`
-                : "Choisissez d’abord votre salle dans le profil"}
-            </Text>
+              <View style={styles.introInformation}>
+                <Text style={styles.title}>
+                  Trouve ton partenaire
+                </Text>
+
+                <Text style={styles.subtitle}>
+                  {currentGym
+                    ? currentGym
+                    : "Choisissez une salle dans votre profil"}
+                </Text>
+              </View>
+            </View>
 
             <View style={styles.searchContainer}>
               <Ionicons
@@ -372,16 +384,35 @@ const styles = StyleSheet.create({
 
   title: {
     color: colors.primary,
-    fontSize: 28,
-    fontWeight: "bold",
-    marginTop: spacing.xl,
+    fontSize: 25,
+    fontWeight: "800",
   },
 
   subtitle: {
     color: colors.textMuted,
-    fontSize: 16,
+    fontSize: 14,
     marginTop: spacing.xs,
-    marginBottom: spacing.lg,
+  },
+
+  introRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: spacing.xl,
+    marginBottom: spacing.xl,
+  },
+
+  introIcon: {
+    width: 52,
+    height: 52,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.secondaryLight,
+    borderRadius: radius.md,
+  },
+
+  introInformation: {
+    flex: 1,
+    marginLeft: spacing.md,
   },
 
   searchContainer: {
@@ -390,8 +421,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
+    minHeight: 54,
     ...shadows.card,
   },
 
@@ -407,7 +439,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 15,
     fontWeight: "600",
-    marginTop: spacing.lg,
+    marginTop: spacing.xl,
     marginBottom: spacing.sm,
   },
 
@@ -421,7 +453,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.round,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingVertical: 10,
     marginRight: spacing.sm,
   },
 

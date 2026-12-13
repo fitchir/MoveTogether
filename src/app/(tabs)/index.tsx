@@ -107,28 +107,48 @@ export default function HomeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.welcomeSection}>
+        <View style={styles.heroDecorationLarge} />
+        <View style={styles.heroDecorationSmall} />
+
+        <View style={styles.welcomeIcon}>
+          <Ionicons
+            name="fitness"
+            size={23}
+            color={colors.white}
+          />
+        </View>
+
+        <Text style={styles.welcomeLabel}>
+          VOTRE ESPACE SPORTIF
+        </Text>
+
         <Text style={styles.welcomeText}>
           Bonjour {firstname} 👋
         </Text>
 
-        <View style={styles.gymRow}>
+        <Text style={styles.welcomeSubtitle}>
+          Prêt pour votre prochaine séance ?
+        </Text>
+
+        <View style={styles.gymBadge}>
           <Ionicons
-            name="location-outline"
-            size={18}
-            color={colors.textMuted}
+            name="location"
+            size={15}
+            color={colors.secondary}
           />
 
-          <Text style={styles.gymText}>
+          <Text style={styles.gymText} numberOfLines={1}>
             {gym}
           </Text>
         </View>
       </View>
 
-      <View style={styles.summaryCard}>
-        <Text style={styles.sectionTitle}>
-          Mon activité
-        </Text>
+      <View style={styles.sectionHeadingRow}>
+        <Text style={styles.sectionTitle}>Mon activité</Text>
+        <Text style={styles.sectionHint}>Aujourd’hui</Text>
+      </View>
 
+      <View style={styles.summaryCard}>
         <View style={styles.statistics}>
           <View style={styles.statistic}>
             <View style={styles.requestIcon}>
@@ -149,8 +169,6 @@ export default function HomeScreen() {
                 : "demande à traiter"}
             </Text>
           </View>
-
-          <View style={styles.verticalDivider} />
 
           <View style={styles.statistic}>
             <View style={styles.sessionIcon}>
@@ -307,31 +325,104 @@ const styles = StyleSheet.create({
   },
 
   welcomeSection: {
-    marginBottom: spacing.xl,
+    position: "relative",
+    overflow: "hidden",
+    backgroundColor: colors.primary,
+    borderRadius: radius.xl,
+    padding: spacing.xxl,
+    marginBottom: spacing.xxl,
+    ...shadows.floating,
+  },
+
+  heroDecorationLarge: {
+    position: "absolute",
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    right: -55,
+    top: -65,
+  },
+
+  heroDecorationSmall: {
+    position: "absolute",
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: "rgba(32,199,106,0.14)",
+    right: 38,
+    bottom: -50,
+  },
+
+  welcomeIcon: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderRadius: radius.md,
+    marginBottom: spacing.lg,
+  },
+
+  welcomeLabel: {
+    color: colors.secondary,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.4,
   },
 
   welcomeText: {
-    color: colors.primary,
-    fontSize: 28,
-    fontWeight: "bold",
+    color: colors.white,
+    fontSize: 27,
+    fontWeight: "800",
+    marginTop: spacing.xs,
   },
 
-  gymRow: {
+  welcomeSubtitle: {
+    color: "#DDEAF7",
+    fontSize: 14,
+    marginTop: spacing.xs,
+  },
+
+  gymBadge: {
+    alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
-    marginTop: spacing.sm,
+    maxWidth: "100%",
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderRadius: radius.round,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    marginTop: spacing.lg,
   },
 
   gymText: {
+    flexShrink: 1,
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: "600",
+    marginLeft: 6,
+  },
+
+  sectionHeadingRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: spacing.md,
+  },
+
+  sectionHint: {
     color: colors.textMuted,
-    fontSize: 16,
-    marginLeft: spacing.xs,
+    fontSize: 12,
+    fontWeight: "600",
   },
 
   summaryCard: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: spacing.xl,
+    padding: spacing.md,
     ...shadows.card,
   },
 
@@ -339,7 +430,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 19,
     fontWeight: "bold",
-    marginBottom: spacing.lg,
+    marginBottom: 0,
   },
 
   statistics: {
@@ -350,6 +441,10 @@ const styles = StyleSheet.create({
   statistic: {
     flex: 1,
     alignItems: "center",
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    paddingVertical: spacing.lg,
+    margin: spacing.xs,
   },
 
   requestIcon: {
@@ -378,13 +473,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
 
-  verticalDivider: {
-    width: 1,
-    height: 85,
-    backgroundColor: colors.divider,
-    marginHorizontal: spacing.sm,
-  },
-
   actionsTitle: {
     color: colors.primary,
     fontSize: 20,
@@ -400,6 +488,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.md,
+    ...shadows.card,
   },
 
   mainActionIcon: {
@@ -407,7 +496,7 @@ const styles = StyleSheet.create({
     height: 50,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.primaryLight,
+    backgroundColor: "rgba(255,255,255,0.14)",
     borderRadius: radius.md,
   },
 
@@ -415,6 +504,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.md,
@@ -426,7 +517,7 @@ const styles = StyleSheet.create({
     height: 50,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLight,
     borderRadius: radius.md,
   },
 
