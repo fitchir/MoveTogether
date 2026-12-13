@@ -859,13 +859,15 @@ export default function SessionsScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>
-        Mes séances
-      </Text>
-
-      <Text style={styles.subtitle}>
-        Retrouvez vos rendez-vous confirmés
-      </Text>
+      <View style={styles.introRow}>
+        <View style={styles.introIcon}>
+          <Ionicons name="calendar" size={23} color={colors.secondary} />
+        </View>
+        <View style={styles.introInformation}>
+          <Text style={styles.title}>Mes séances</Text>
+          <Text style={styles.subtitle}>Retrouvez vos rendez-vous confirmés</Text>
+        </View>
+      </View>
 
       <SectionList
         sections={sessionSections}
@@ -1098,16 +1100,35 @@ const styles = StyleSheet.create({
 
   title: {
     color: colors.primary,
-    fontSize: 28,
-    fontWeight: "bold",
-    marginTop: spacing.xl,
+    fontSize: 25,
+    fontWeight: "800",
   },
 
   subtitle: {
     color: colors.textMuted,
     fontSize: 16,
     marginTop: spacing.xs,
+  },
+
+  introRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: spacing.xl,
     marginBottom: spacing.md,
+  },
+
+  introIcon: {
+    width: 52,
+    height: 52,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.secondaryLight,
+    borderRadius: radius.md,
+  },
+
+  introInformation: {
+    flex: 1,
+    marginLeft: spacing.md,
   },
 
   list: {
@@ -1146,8 +1167,10 @@ const styles = StyleSheet.create({
 
   card: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
     marginBottom: spacing.md,
     ...shadows.card,
   },
@@ -1176,6 +1199,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.secondaryLight,
     borderRadius: 27,
+    borderWidth: 4,
+    borderColor: colors.surface,
     marginRight: spacing.md,
   },
 
@@ -1231,7 +1256,7 @@ const styles = StyleSheet.create({
     height: 42,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLight,
     borderRadius: radius.md,
   },
 
@@ -1365,10 +1390,12 @@ const styles = StyleSheet.create({
 
   detailsLink: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    justifyContent: "center",
     alignItems: "center",
     marginTop: spacing.lg,
-    paddingVertical: spacing.xs,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.round,
+    paddingVertical: spacing.md,
   },
 
   detailsLinkText: {

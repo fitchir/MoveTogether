@@ -157,13 +157,15 @@ export default function MessagesScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>
-        Messages
-      </Text>
-
-      <Text style={styles.subtitle}>
-        Discutez avec vos partenaires sportifs
-      </Text>
+      <View style={styles.introRow}>
+        <View style={styles.introIcon}>
+          <Ionicons name="chatbubbles" size={23} color={colors.secondary} />
+        </View>
+        <View style={styles.introInformation}>
+          <Text style={styles.title}>Messages</Text>
+          <Text style={styles.subtitle}>Discutez avec vos partenaires sportifs</Text>
+        </View>
+      </View>
 
       <Text style={styles.conversationCount}>
         {conversations.length}{" "}
@@ -255,15 +257,35 @@ const styles = StyleSheet.create({
 
   title: {
     color: colors.primary,
-    fontSize: 28,
-    fontWeight: "bold",
-    marginTop: spacing.xl,
+    fontSize: 25,
+    fontWeight: "800",
   },
 
   subtitle: {
     color: colors.textMuted,
     fontSize: 16,
     marginTop: spacing.xs,
+  },
+
+  introRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: spacing.xl,
+    marginBottom: spacing.sm,
+  },
+
+  introIcon: {
+    width: 52,
+    height: 52,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.secondaryLight,
+    borderRadius: radius.md,
+  },
+
+  introInformation: {
+    flex: 1,
+    marginLeft: spacing.md,
   },
 
   conversationCount: {
@@ -282,8 +304,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
     marginBottom: spacing.md,
     ...shadows.card,
   },
@@ -295,6 +319,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.secondary,
     borderRadius: 28,
+    borderWidth: 4,
+    borderColor: colors.secondaryLight,
   },
 
   avatarText: {
@@ -344,7 +370,7 @@ const styles = StyleSheet.create({
     height: 36,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLight,
     borderRadius: 18,
   },
 

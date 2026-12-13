@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -93,6 +94,8 @@ export default function RequestsScreen() {
 
     return (
       <View style={styles.card}>
+        <View style={styles.cardAccent} />
+
         <View style={styles.header}>
           <View style={styles.memberInformation}>
             <Text style={styles.direction}>
@@ -134,19 +137,33 @@ export default function RequestsScreen() {
         </View>
 
         <View style={styles.activityBadge}>
+          <Ionicons
+            name="barbell-outline"
+            size={16}
+            color={colors.secondaryDark}
+          />
+
           <Text style={styles.activity}>
             {item.activity}
           </Text>
         </View>
 
         <View style={styles.informationContainer}>
-          <Text style={styles.information}>
-            📅 {item.date}
-          </Text>
+          <View style={styles.informationRow}>
+            <View style={styles.informationIcon}>
+              <Ionicons name="calendar-outline" size={18} color={colors.primary} />
+            </View>
+            <Text style={styles.information}>{item.date}</Text>
+          </View>
 
-          <Text style={styles.information}>
-            🕐 {item.startTime} - {item.endTime}
-          </Text>
+          <View style={styles.informationRow}>
+            <View style={styles.informationIcon}>
+              <Ionicons name="time-outline" size={18} color={colors.primary} />
+            </View>
+            <Text style={styles.information}>
+              {item.startTime} - {item.endTime}
+            </Text>
+          </View>
         </View>
 
         {item.message.trim() !== "" && (
@@ -176,6 +193,7 @@ export default function RequestsScreen() {
                   )
                 }
               >
+                <Ionicons name="checkmark-circle-outline" size={19} color={colors.white} />
                 <Text style={styles.buttonText}>
                   Accepter
                 </Text>
@@ -193,7 +211,13 @@ export default function RequestsScreen() {
                   )
                 }
               >
-                <Text style={styles.buttonText}>
+                <Ionicons name="close-circle-outline" size={19} color={colors.danger} />
+                <Text
+                  style={[
+                    styles.buttonText,
+                    styles.rejectButtonText,
+                  ]}
+                >
                   Refuser
                 </Text>
               </Pressable>
@@ -242,13 +266,15 @@ export default function RequestsScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>
-        Mes demandes
-      </Text>
-
-      <Text style={styles.subtitle}>
-        Gérez vos propositions de séance
-      </Text>
+      <View style={styles.introRow}>
+        <View style={styles.introIcon}>
+          <Ionicons name="mail-open" size={23} color={colors.secondary} />
+        </View>
+        <View style={styles.introInformation}>
+          <Text style={styles.title}>Mes demandes</Text>
+          <Text style={styles.subtitle}>Gérez vos propositions de séance</Text>
+        </View>
+      </View>
 
       <View style={styles.tabs}>
         <Pressable
@@ -312,9 +338,9 @@ export default function RequestsScreen() {
         ]}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyIcon}>
-              📩
-            </Text>
+            <View style={styles.emptyIconContainer}>
+              <Ionicons name="mail-outline" size={42} color={colors.primary} />
+            </View>
 
             <Text style={styles.emptyTitle}>
               {selectedTab === "received"
@@ -351,22 +377,43 @@ const styles = StyleSheet.create({
 
   title: {
     color: colors.primary,
-    fontSize: 28,
-    fontWeight: "bold",
-    marginTop: spacing.xl,
+    fontSize: 25,
+    fontWeight: "800",
   },
 
   subtitle: {
     color: colors.textMuted,
     fontSize: 16,
     marginTop: spacing.xs,
-    marginBottom: spacing.lg,
+  },
+
+  introRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: spacing.xl,
+    marginBottom: spacing.xl,
+  },
+
+  introIcon: {
+    width: 52,
+    height: 52,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.secondaryLight,
+    borderRadius: radius.md,
+  },
+
+  introInformation: {
+    flex: 1,
+    marginLeft: spacing.md,
   },
 
   tabs: {
     flexDirection: "row",
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     padding: 4,
     marginBottom: spacing.lg,
     ...shadows.card,
@@ -421,11 +468,24 @@ const styles = StyleSheet.create({
   },
 
   card: {
+    position: "relative",
+    overflow: "hidden",
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
     marginBottom: spacing.md,
     ...shadows.card,
+  },
+
+  cardAccent: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+    backgroundColor: colors.secondary,
   },
 
   header: {
@@ -487,6 +547,8 @@ const styles = StyleSheet.create({
   },
 
   activityBadge: {
+    flexDirection: "row",
+    alignItems: "center",
     alignSelf: "flex-start",
     backgroundColor: colors.secondaryLight,
     borderRadius: radius.round,
@@ -499,6 +561,7 @@ const styles = StyleSheet.create({
     color: colors.secondaryDark,
     fontSize: 15,
     fontWeight: "600",
+    marginLeft: 6,
   },
 
   informationContainer: {
@@ -508,7 +571,23 @@ const styles = StyleSheet.create({
   information: {
     color: colors.text,
     fontSize: 15,
-    marginTop: spacing.xs,
+    fontWeight: "600",
+    marginLeft: spacing.sm,
+  },
+
+  informationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: spacing.sm,
+  },
+
+  informationIcon: {
+    width: 34,
+    height: 34,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.sm,
   },
 
   messageContainer: {
@@ -543,19 +622,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.secondary,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
+    flexDirection: "row",
+    justifyContent: "center",
   },
 
   rejectButton: {
     flex: 1,
     alignItems: "center",
-    backgroundColor: colors.danger,
+    backgroundColor: colors.dangerLight,
+    borderWidth: 1,
+    borderColor: "#FECACA",
     borderRadius: radius.md,
     paddingVertical: spacing.md,
+    flexDirection: "row",
+    justifyContent: "center",
   },
 
   buttonText: {
     color: colors.white,
     fontWeight: "bold",
+    marginLeft: 6,
+  },
+
+  rejectButtonText: {
+    color: colors.danger,
   },
 
   waitingMessage: {
@@ -600,8 +690,14 @@ const styles = StyleSheet.create({
     paddingBottom: 70,
   },
 
-  emptyIcon: {
-    fontSize: 50,
+  emptyIconContainer: {
+    width: 84,
+    height: 84,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderRadius: 42,
+    ...shadows.card,
   },
 
   emptyTitle: {
