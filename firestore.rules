@@ -244,9 +244,12 @@ service cloud.firestore {
             /databases/$(database)/documents/requests/$(request.resource.data.requestId)
           ).data.message;
 
-      allow read:
+      allow get:
         if isAuthenticated()
-        && resource.data.participantIds is list
+        && request.auth.uid in resource.data.participantIds;
+
+      allow list:
+        if isAuthenticated()
         && request.auth.uid in resource.data.participantIds;
 
       allow update, delete: if false;
