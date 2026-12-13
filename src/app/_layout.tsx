@@ -14,6 +14,7 @@ import {
   useAuth,
 } from "../contexts/AuthContext";
 import { RequestsProvider } from "../contexts/RequestsContext";
+import { SessionsProvider } from "../contexts/SessionsContext";
 
 type NotificationData = {
   sessionId?: unknown;
@@ -143,7 +144,8 @@ function AppNavigator() {
 
   return (
     <RequestsProvider>
-      <Stack
+      <SessionsProvider>
+        <Stack
         screenOptions={{
           headerShown: false,
         }}
@@ -201,7 +203,8 @@ function AppNavigator() {
             headerTintColor: "#FFFFFF",
           }}
         />
-      </Stack>
+        </Stack>
+      </SessionsProvider>
     </RequestsProvider>
   );
 }

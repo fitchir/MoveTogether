@@ -22,10 +22,12 @@ import { db } from "../services/firebase";
 
 type ProfilePhotoPickerProps = {
   firstname: string;
+  onPhotoChange?: (photoUrl: string) => void;
 };
 
 export default function ProfilePhotoPicker({
   firstname,
+  onPhotoChange,
 }: ProfilePhotoPickerProps) {
   const { user } = useAuth();
 
@@ -73,6 +75,10 @@ export default function ProfilePhotoPicker({
               : null;
 
           setConfirmedPhoto(photoUrl);
+
+          if (photoUrl) {
+            onPhotoChange?.(photoUrl);
+          }
         }
       } catch (error) {
         console.error(
@@ -89,7 +95,7 @@ export default function ProfilePhotoPicker({
     }
 
     loadCurrentPhoto();
-  }, [user]);
+  }, [onPhotoChange, user]);
 
   const chooseImage = async (
     source: "camera" | "gallery"
@@ -230,6 +236,7 @@ setTemporaryPhoto({
         });
 
       setConfirmedPhoto(photoUrl);
+      onPhotoChange?.(photoUrl);
       setTemporaryPhoto(null);
 
       setInformation(

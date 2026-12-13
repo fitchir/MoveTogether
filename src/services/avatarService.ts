@@ -1,6 +1,7 @@
 import { decode } from "base64-arraybuffer";
 import * as FileSystem from "expo-file-system/legacy";
 import { doc, updateDoc } from "firebase/firestore";
+import { Platform } from "react-native";
 
 import { db } from "./firebase";
 import { supabase } from "./supabase";
@@ -37,28 +38,58 @@ function getImageInformation(
   }
 }
 
+async function readImage(
+  uri: string
+): Promise<ArrayBuffer> {
+  /*
+   * Sur le Web, la photo est généralement
+   * représentée par une URL blob temporaire.
+   */
+  if (Platform.OS === "web") {
+    const response = await fetch(uri);
+
+    if (!response.ok) {
+      throw new Error(
+        "Impossible de lire la photo sélectionnée."
+      );
+    }
+
+    return response.arrayBuffer();
+  }
+
+  /*
+   * Sur Android et iOS, Expo FileSystem
+   * permet de lire le fichier local.
+   */
+  const base64 =
+    await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+
+  return decode(base64);
+}
+
 export async function uploadProfileAvatar({
   uri,
   userId,
   mimeType,
 }: UploadAvatarOptions): Promise<string> {
   if (!uri) {
-    throw new Error("Aucune photo sélectionnée.");
+    throw new Error(
+      "Aucune photo sélectionnée."
+    );
   }
 
   if (!userId) {
-    throw new Error("Utilisateur non connecté.");
+    throw new Error(
+      "Utilisateur non connecté."
+    );
   }
 
   const { extension, contentType } =
     getImageInformation(mimeType);
 
-  const base64 = await FileSystem.readAsStringAsync(
-    uri,
-    {
-      encoding: FileSystem.EncodingType.Base64,
-    }
-  );
+  const imageData = await readImage(uri);
 
   const filePath =
     `${userId}/${Date.now()}.${extension}`;
@@ -66,7 +97,7 @@ export async function uploadProfileAvatar({
   const { error: uploadError } =
     await supabase.storage
       .from("avatars")
-      .upload(filePath, decode(base64), {
+      .upload(filePath, imageData, {
         contentType,
         cacheControl: "3600",
         upsert: false,
@@ -88,10 +119,13 @@ export async function uploadProfileAvatar({
     );
   }
 
-  await updateDoc(doc(db, "users", userId), {
-    photoUrl,
-    photoPath: filePath,
-  });
+  await updateDoc(
+    doc(db, "users", userId),
+    {
+      photoUrl,
+      photoPath: filePath,
+    }
+  );
 
   return photoUrl;
 }

@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 import { useAuth } from "../../contexts/AuthContext";
-import { useRequests } from "../../contexts/RequestsContext";
+import { useSessions } from "../../contexts/SessionsContext";
 import {
     colors,
     radius,
@@ -29,16 +29,16 @@ export default function SessionDetailsScreen() {
   }>();
 
   const { user } = useAuth();
-  const { requests, loading } = useRequests();
+  const { sessions, loading } = useSessions();
 
   const sessionId = Array.isArray(id)
     ? id[0]
     : id;
 
-  const session = requests.find(
-    (request) =>
-      request.id === sessionId &&
-      request.status === "accepted"
+  const session = sessions.find(
+    (item) =>
+      item.id === sessionId &&
+      item.status !== "cancelled"
   );
 
   if (loading) {

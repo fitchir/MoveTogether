@@ -15,6 +15,7 @@ import {
 
 import { useAuth } from "../../contexts/AuthContext";
 import { useRequests } from "../../contexts/RequestsContext";
+import { useSessions } from "../../contexts/SessionsContext";
 import {
     getUserProfile,
     ProfileData,
@@ -31,6 +32,8 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { requests, loading: requestsLoading } =
     useRequests();
+  const { sessions, loading: sessionsLoading } =
+    useSessions();
 
   const [profile, setProfile] =
     useState<ProfileData | null>(null);
@@ -65,12 +68,16 @@ export default function HomeScreen() {
       request.status === "pending"
   ).length;
 
-  const acceptedSessions = requests.filter(
-    (request) =>
-      request.status === "accepted"
+  const acceptedSessions = sessions.filter(
+    (session) =>
+      session.status !== "cancelled"
   ).length;
 
-  if (profileLoading || requestsLoading) {
+  if (
+    profileLoading ||
+    requestsLoading ||
+    sessionsLoading
+  ) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator

@@ -1,8 +1,8 @@
 import {
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
+    doc,
+    getDoc,
+    serverTimestamp,
+    setDoc,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
@@ -10,6 +10,7 @@ import { db } from "./firebase";
 export type ProfileData = {
   firstname: string;
   email: string;
+  photoUrl: string;
   city: string;
   activity: string;
   sports: string[];
@@ -69,6 +70,10 @@ export async function getUserProfile(
     email:
       typeof data.email === "string"
         ? data.email
+        : "",
+    photoUrl:
+      typeof data.photoUrl === "string"
+        ? data.photoUrl
         : "",
     city:
       typeof data.city === "string"

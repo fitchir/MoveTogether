@@ -1,5 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import {
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
 import {
   signOut,
   updateProfile,
@@ -8,6 +11,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -20,6 +24,7 @@ import {
 
 import ProfilePhotoPicker from "../../components/ProfilePhotoPicker";
 import { useAuth } from "../../contexts/AuthContext";
+import { gyms } from "../../data/gyms";
 import { auth } from "../../services/firebase";
 import {
   getUserProfile,
@@ -33,12 +38,6 @@ import {
   spacing,
 } from "../../theme";
 
-const gyms = [
-  "Campus Gym SQY",
-  "Move Center Versailles",
-  "Fitness Club Paris",
-];
-
 const levels = [
   "Débutant",
   "Intermédiaire",
@@ -47,11 +46,22 @@ const levels = [
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const { gym: gymParameter } =
+    useLocalSearchParams<{
+      gym?: string | string[];
+    }>();
   const { user } = useAuth();
+
+  const gymFromSelection = Array.isArray(
+    gymParameter
+  )
+    ? gymParameter[0]
+    : gymParameter;
 
   const [firstname, setFirstname] = useState(
     user?.displayName ?? ""
   );
+  const [photoUrl, setPhotoUrl] = useState("");
   const [city, setCity] = useState("");
   const [activity, setActivity] = useState("");
   const [sportsText, setSportsText] = useState("");
@@ -76,6 +86,7 @@ export default function ProfileScreen() {
     profile: ProfileData
   ) => {
     setFirstname(profile.firstname);
+    setPhotoUrl(profile.photoUrl);
     setCity(profile.city);
     setActivity(profile.activity);
     setSportsText(profile.sports.join(", "));
@@ -132,6 +143,18 @@ export default function ProfileScreen() {
     };
   }, [user]);
 
+  useEffect(() => {
+    if (
+      profileLoading ||
+      !gymFromSelection
+    ) {
+      return;
+    }
+
+    setSelectedGym(gymFromSelection);
+    setIsEditing(true);
+  }, [gymFromSelection, profileLoading]);
+
   const saveProfile = async () => {
     const cleanFirstname = firstname.trim();
     const cleanCity = city.trim();
@@ -178,6 +201,7 @@ export default function ProfileScreen() {
     const updatedProfile: ProfileData = {
       firstname: cleanFirstname,
       email: user.email ?? "",
+      photoUrl,
       city: cleanCity,
       activity: cleanActivity,
       sports: cleanSports,
@@ -220,7 +244,10 @@ export default function ProfileScreen() {
 
   const cancelEditing = () => {
     if (savedProfile) {
+      const currentPhotoUrl = photoUrl;
+
       applyProfile(savedProfile);
+      setPhotoUrl(currentPhotoUrl);
       setIsEditing(false);
     }
   };
@@ -277,15 +304,22 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.profileHeader}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {firstname
-                ? firstname
-                    .charAt(0)
-                    .toUpperCase()
-                : "M"}
-            </Text>
-          </View>
+          {photoUrl ? (
+            <Image
+              source={{ uri: photoUrl }}
+              style={styles.avatarImage}
+            />
+          ) : (
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {firstname
+                  ? firstname
+                      .charAt(0)
+                      .toUpperCase()
+                  : "M"}
+              </Text>
+            </View>
+          )}
 
           <Text style={styles.title}>
             {firstname || "Mon profil"}
@@ -319,7 +353,12 @@ export default function ProfileScreen() {
             </Pressable>
           )}
         </View>
-        <ProfilePhotoPicker firstname={firstname} />
+        {isEditing && (
+          <ProfilePhotoPicker
+            firstname={firstname}
+            onPhotoChange={setPhotoUrl}
+          />
+        )}
 
         {isEditing ? (
           <View style={styles.formCard}>
@@ -506,18 +545,18 @@ export default function ProfileScreen() {
             <View style={styles.gyms}>
               {gyms.map((gym) => {
                 const isSelected =
-                  selectedGym === gym;
+                  selectedGym === gym.name;
 
                 return (
                   <Pressable
-                    key={gym}
+                    key={gym.id}
                     style={[
                       styles.gym,
                       isSelected &&
                         styles.selectedGym,
                     ]}
                     onPress={() =>
-                      setSelectedGym(gym)
+                      setSelectedGym(gym.name)
                     }
                   >
                     <View
@@ -530,7 +569,7 @@ export default function ProfileScreen() {
 
                     <View style={styles.gymContent}>
                       <Text style={styles.gymText}>
-                        {gym}
+                        {gym.name}
                       </Text>
 
                       {isSelected && (
@@ -845,6 +884,14 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
     borderRadius: 45,
     ...shadows.card,
+  },
+
+  avatarImage: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    borderWidth: 4,
+    borderColor: colors.secondary,
   },
 
   avatarText: {

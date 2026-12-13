@@ -19,7 +19,7 @@ import {
 } from "react-native";
 
 import { useAuth } from "../../contexts/AuthContext";
-import { useRequests } from "../../contexts/RequestsContext";
+import { useSessions } from "../../contexts/SessionsContext";
 import {
   cancelSessionReminder,
   cleanupExpiredSessionReminders,
@@ -34,7 +34,7 @@ import {
   shadows,
   spacing,
 } from "../../theme";
-import { TrainingRequest } from "../../types/trainingRequest";
+import { TrainingSession } from "../../types/session";
 
 function createSessionDate(
   dateValue: string,
@@ -81,7 +81,7 @@ function createSessionDate(
 }
 
 function isCompleteSession(
-  request: TrainingRequest
+  request: TrainingSession
 ) {
   return Boolean(
     request.id &&
@@ -101,10 +101,10 @@ export default function SessionsScreen() {
   const { user } = useAuth();
 
   const {
-    requests,
+    sessions,
     loading,
     error,
-  } = useRequests();
+  } = useSessions();
 
   const [reminders, setReminders] = useState<
     Record<string, SessionReminder>
@@ -117,15 +117,15 @@ export default function SessionsScreen() {
     useState<string | null>(null);
 
   const [reminderSession, setReminderSession] =
-    useState<TrainingRequest | null>(null);
+    useState<TrainingSession | null>(null);
 
-  const acceptedRequests = requests.filter(
-    (request) =>
-      request.status === "accepted" &&
-      isCompleteSession(request) &&
+  const acceptedRequests = sessions.filter(
+    (session) =>
+      session.status !== "cancelled" &&
+      isCompleteSession(session) &&
       (
-        request.senderId === user?.uid ||
-        request.receiverId === user?.uid
+        session.senderId === user?.uid ||
+        session.receiverId === user?.uid
       )
   );
 
@@ -244,7 +244,7 @@ export default function SessionsScreen() {
   );
 
   const getPartnerName = (
-    request: TrainingRequest
+    request: TrainingSession
   ) => {
     const isSender =
       request.senderId === user?.uid;
@@ -305,7 +305,7 @@ export default function SessionsScreen() {
   };
 
   const isPastSession = (
-    session: TrainingRequest
+    session: TrainingSession
   ) => {
     const sessionEnd = createSessionDate(
       session.date,
@@ -319,7 +319,7 @@ export default function SessionsScreen() {
   };
 
   const saveReminder = async (
-    session: TrainingRequest,
+    session: TrainingSession,
     minutesBefore: number
   ) => {
     if (isPastSession(session)) {
@@ -386,7 +386,7 @@ export default function SessionsScreen() {
   };
 
   const showReminderChoices = (
-    session: TrainingRequest
+    session: TrainingSession
   ) => {
     if (isPastSession(session)) {
       Alert.alert(
@@ -419,7 +419,7 @@ export default function SessionsScreen() {
   };
 
   const removeReminder = (
-    session: TrainingRequest
+    session: TrainingSession
   ) => {
     Alert.alert(
       "Annuler le rappel",
@@ -491,7 +491,7 @@ export default function SessionsScreen() {
   const renderSession = ({
     item,
   }: {
-    item: TrainingRequest;
+    item: TrainingSession;
   }) => {
     const partnerName = getPartnerName(item);
     const reminder = reminders[item.id];
