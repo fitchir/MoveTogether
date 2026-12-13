@@ -1,45 +1,52 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
-import { colors } from "../../theme";
+import {
+  colors,
+  shadows,
+} from "../../theme";
 
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
         headerStyle: {
-          backgroundColor: colors.primary,
+          backgroundColor: colors.surface,
         },
-        headerTintColor: colors.white,
+        headerTintColor: colors.primary,
         headerTitleAlign: "center",
+        headerShadowVisible: false,
         headerTitleStyle: {
-          fontWeight: "bold",
+          fontSize: 18,
+          fontWeight: "700",
         },
 
         tabBarActiveTintColor: colors.secondary,
         tabBarInactiveTintColor: colors.textMuted,
 
         tabBarStyle: {
-          height: 68,
-          paddingTop: 7,
-          paddingBottom: 9,
+          height: 74,
+          paddingTop: 9,
+          paddingBottom: 10,
           backgroundColor: colors.surface,
-          borderTopColor: colors.divider,
+          borderTopWidth: 0,
+          ...shadows.floating,
         },
 
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "600",
+          fontWeight: "700",
         },
+        tabBarHideOnKeyboard: true,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: "Accueil",
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="home-outline"
+              name={focused ? "home" : "home-outline"}
               color={color}
               size={size}
             />
@@ -51,9 +58,9 @@ export default function TabsLayout() {
         name="membres"
         options={{
           title: "Membres",
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="people-outline"
+              name={focused ? "people" : "people-outline"}
               color={color}
               size={size}
             />
@@ -65,9 +72,9 @@ export default function TabsLayout() {
         name="demandes"
         options={{
           title: "Demandes",
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="mail-outline"
+              name={focused ? "mail" : "mail-outline"}
               color={color}
               size={size}
             />
@@ -87,9 +94,13 @@ export default function TabsLayout() {
         name="messages"
         options={{
           title: "Messages",
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="chatbubble-outline"
+              name={
+                focused
+                  ? "chatbubble"
+                  : "chatbubble-outline"
+              }
               color={color}
               size={size}
             />
@@ -101,9 +112,9 @@ export default function TabsLayout() {
         name="profil"
         options={{
           title: "Profil",
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="person-outline"
+              name={focused ? "person" : "person-outline"}
               color={color}
               size={size}
             />

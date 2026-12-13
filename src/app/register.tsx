@@ -156,7 +156,7 @@ export default function RegisterScreen() {
         </View>
 
         <Text style={styles.logo}>
-          MoveTogether
+          GymMate
         </Text>
 
         <Text style={styles.title}>
@@ -417,15 +417,15 @@ const styles = StyleSheet.create({
     height: 72,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.secondary,
+    backgroundColor: colors.primary,
     borderRadius: 36,
     ...shadows.card,
   },
 
   logo: {
-    color: colors.secondaryDark,
-    fontSize: 23,
-    fontWeight: "bold",
+    color: colors.primary,
+    fontSize: 25,
+    fontWeight: "800",
     textAlign: "center",
     marginTop: spacing.md,
   },
@@ -454,8 +454,10 @@ const styles = StyleSheet.create({
     maxWidth: 500,
     alignSelf: "center",
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
+    borderWidth: 1,
+    borderColor: colors.divider,
+    borderRadius: radius.xl,
+    padding: spacing.xxl,
     ...shadows.card,
   },
 
@@ -469,7 +471,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
@@ -515,7 +517,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: spacing.sm,
-    backgroundColor: colors.secondary,
+    backgroundColor: colors.primary,
     borderRadius: radius.md,
     marginTop: spacing.sm,
   },

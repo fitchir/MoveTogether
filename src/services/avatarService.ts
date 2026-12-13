@@ -1,6 +1,6 @@
 import { decode } from "base64-arraybuffer";
 import * as FileSystem from "expo-file-system/legacy";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { Platform } from "react-native";
 
 import { db } from "./firebase";
@@ -119,13 +119,16 @@ export async function uploadProfileAvatar({
     );
   }
 
-  await updateDoc(
-    doc(db, "users", userId),
-    {
-      photoUrl,
-      photoPath: filePath,
-    }
-  );
+  await setDoc(
+  doc(db, "users", userId),
+  {
+    photoUrl,
+    photoPath: filePath,
+  },
+  {
+    merge: true,
+  }
+);
 
   return photoUrl;
 }
