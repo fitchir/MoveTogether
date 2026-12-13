@@ -691,7 +691,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
+    ...shadows.floating,
   },
 
   avatar: {
@@ -701,6 +702,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.secondary,
     borderRadius: 28,
+    borderWidth: 4,
+    borderColor: "rgba(255,255,255,0.22)",
   },
 
   avatarText: {
@@ -743,6 +746,8 @@ const styles = StyleSheet.create({
 
   formCard: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
     ...shadows.card,
@@ -838,7 +843,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
     backgroundColor: colors.secondary,
-    borderRadius: radius.md,
+    borderRadius: radius.round,
     marginTop: spacing.xl,
   },
 

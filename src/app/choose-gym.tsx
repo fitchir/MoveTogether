@@ -3,17 +3,23 @@ import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  FlatList,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    ActivityIndicator,
+    FlatList,
+    Platform,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 
 import { Gym, gyms } from "../data/gyms";
+import {
+  colors,
+  radius,
+  shadows,
+  spacing,
+} from "../theme";
 
 type GymWithDistance = Gym & {
   distance?: number;
@@ -175,7 +181,7 @@ export default function ChooseGymScreen() {
         <Ionicons
           name="location-outline"
           size={34}
-          color="#22C55E"
+          color={colors.secondary}
         />
 
         <View style={styles.introductionText}>
@@ -195,7 +201,7 @@ export default function ChooseGymScreen() {
         value={search}
         onChangeText={setSearch}
         placeholder="Ville ou nom de la salle"
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor={colors.placeholder}
         autoCapitalize="words"
       />
 
@@ -209,13 +215,13 @@ export default function ChooseGymScreen() {
         disabled={loadingPosition}
       >
         {loadingPosition ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.white} />
         ) : (
           <>
             <Ionicons
               name="navigate-outline"
               size={20}
-              color="#FFFFFF"
+              color={colors.white}
             />
 
             <Text style={styles.positionButtonText}>
@@ -229,7 +235,7 @@ export default function ChooseGymScreen() {
         <Ionicons
           name="information-circle-outline"
           size={21}
-          color="#12355B"
+          color={colors.primary}
         />
 
         <Text style={styles.informationText}>
@@ -264,7 +270,7 @@ export default function ChooseGymScreen() {
           <Ionicons
             name="checkmark-circle-outline"
             size={21}
-            color="#FFFFFF"
+            color={colors.white}
           />
 
           <Text style={styles.validateButtonText}>
@@ -287,7 +293,7 @@ export default function ChooseGymScreen() {
             <Ionicons
               name="search-outline"
               size={42}
-              color="#64748B"
+              color={colors.textMuted}
             />
 
             <Text style={styles.emptyText}>
@@ -313,7 +319,7 @@ export default function ChooseGymScreen() {
                   <Ionicons
                     name="barbell-outline"
                     size={23}
-                    color="#22C55E"
+                    color={colors.secondary}
                   />
                 </View>
 
@@ -331,7 +337,7 @@ export default function ChooseGymScreen() {
                   <Ionicons
                     name="checkmark-circle"
                     size={27}
-                    color="#22C55E"
+                    color={colors.secondary}
                   />
                 )}
               </View>
@@ -379,15 +385,19 @@ export default function ChooseGymScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#EFF6FF",
-    paddingHorizontal: 18,
-    paddingTop: 20,
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
   },
 
   introduction: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 20,
+    backgroundColor: colors.primary,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+    marginBottom: spacing.xl,
+    ...shadows.floating,
   },
 
   introductionText: {
@@ -396,28 +406,29 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: "#12355B",
+    color: colors.white,
     fontSize: 27,
     fontWeight: "bold",
   },
 
   subtitle: {
-    color: "#64748B",
+    color: "#DDEAF7",
     fontSize: 15,
     lineHeight: 21,
     marginTop: 4,
   },
 
   input: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 11,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     paddingHorizontal: 15,
     paddingVertical: 13,
-    color: "#1F2937",
+    color: colors.text,
     fontSize: 16,
     marginBottom: 12,
+    ...shadows.card,
   },
 
   positionButton: {
@@ -425,8 +436,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#12355B",
-    borderRadius: 11,
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
     gap: 8,
   },
 
@@ -435,7 +446,7 @@ const styles = StyleSheet.create({
   },
 
   positionButtonText: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontSize: 16,
     fontWeight: "bold",
   },
@@ -443,34 +454,34 @@ const styles = StyleSheet.create({
   informationContainer: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#DBEAFE",
-    borderRadius: 10,
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.md,
     padding: 12,
     marginTop: 14,
   },
 
   informationText: {
     flex: 1,
-    color: "#12355B",
+    color: colors.primary,
     lineHeight: 20,
     marginLeft: 8,
   },
 
   coordinates: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
     padding: 12,
     marginTop: 12,
   },
 
   coordinateText: {
-    color: "#475569",
+    color: colors.textMuted,
     fontSize: 14,
     marginVertical: 2,
   },
 
   sectionTitle: {
-    color: "#12355B",
+    color: colors.primary,
     fontSize: 19,
     fontWeight: "bold",
     marginTop: 20,
@@ -482,16 +493,18 @@ const styles = StyleSheet.create({
   },
 
   gymCard: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 2,
-    borderColor: "transparent",
-    borderRadius: 15,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     padding: 16,
     marginBottom: 13,
+    ...shadows.card,
   },
 
   selectedGymCard: {
-    borderColor: "#22C55E",
+    borderWidth: 2,
+    borderColor: colors.secondary,
   },
 
   gymHeader: {
@@ -504,7 +517,7 @@ const styles = StyleSheet.create({
     height: 45,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#DCFCE7",
+    backgroundColor: colors.secondaryLight,
     borderRadius: 23,
   },
 
@@ -514,41 +527,41 @@ const styles = StyleSheet.create({
   },
 
   gymName: {
-    color: "#12355B",
+    color: colors.primary,
     fontSize: 17,
     fontWeight: "bold",
   },
 
   gymCity: {
-    color: "#64748B",
+    color: colors.textMuted,
     marginTop: 3,
   },
 
   gymAddress: {
-    color: "#475569",
+    color: colors.textMuted,
     marginTop: 13,
   },
 
   distance: {
-    color: "#22C55E",
+    color: colors.secondaryDark,
     fontWeight: "600",
     marginTop: 7,
   },
 
   selectButton: {
     alignItems: "center",
-    backgroundColor: "#12355B",
-    borderRadius: 9,
+    backgroundColor: colors.primary,
+    borderRadius: radius.round,
     paddingVertical: 11,
     marginTop: 14,
   },
 
   selectedButton: {
-    backgroundColor: "#22C55E",
+    backgroundColor: colors.secondary,
   },
 
   selectButtonText: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontWeight: "bold",
   },
 
@@ -558,13 +571,13 @@ const styles = StyleSheet.create({
   },
 
   emptyText: {
-    color: "#64748B",
+    color: colors.textMuted,
     textAlign: "center",
     marginTop: 10,
   },
 
   webInformation: {
-    color: "#64748B",
+    color: colors.textMuted,
     fontSize: 12,
     textAlign: "center",
     paddingBottom: 8,
@@ -576,13 +589,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#22C55E",
-    borderRadius: 11,
+    backgroundColor: colors.secondary,
+    borderRadius: radius.lg,
     marginTop: 14,
   },
 
   validateButtonText: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontSize: 16,
     fontWeight: "bold",
   },

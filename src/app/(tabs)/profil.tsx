@@ -344,7 +344,7 @@ export default function ProfileScreen() {
               <Ionicons
                 name="create-outline"
                 size={18}
-                color={colors.primary}
+                color={colors.white}
               />
 
               <Text style={styles.editButtonText}>
@@ -871,7 +871,12 @@ const styles = StyleSheet.create({
 
   profileHeader: {
     alignItems: "center",
+    backgroundColor: colors.primary,
+    borderRadius: radius.xl,
+    paddingVertical: spacing.xxl,
+    paddingHorizontal: spacing.lg,
     marginBottom: spacing.xl,
+    ...shadows.floating,
   },
 
   avatar: {
@@ -901,7 +906,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: colors.primary,
+    color: colors.white,
     fontSize: 27,
     fontWeight: "bold",
     textAlign: "center",
@@ -909,7 +914,7 @@ const styles = StyleSheet.create({
   },
 
   email: {
-    color: colors.textMuted,
+    color: "#DDEAF7",
     fontSize: 14,
     textAlign: "center",
     marginTop: spacing.xs,
@@ -918,9 +923,9 @@ const styles = StyleSheet.create({
   editButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.surface,
+    backgroundColor: "rgba(255,255,255,0.12)",
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: "rgba(255,255,255,0.35)",
     borderRadius: radius.round,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
@@ -928,13 +933,15 @@ const styles = StyleSheet.create({
   },
 
   editButtonText: {
-    color: colors.primary,
+    color: colors.white,
     fontWeight: "600",
     marginLeft: spacing.sm,
   },
 
   formCard: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
     ...shadows.card,
@@ -942,6 +949,8 @@ const styles = StyleSheet.create({
 
   profileCard: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
     ...shadows.card,
@@ -949,6 +958,8 @@ const styles = StyleSheet.create({
 
   accountCard: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginTop: spacing.lg,
@@ -1142,7 +1153,7 @@ const styles = StyleSheet.create({
     height: 45,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLight,
     borderRadius: radius.md,
   },
 
@@ -1173,7 +1184,7 @@ const styles = StyleSheet.create({
     height: 45,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLight,
     borderRadius: radius.md,
   },
 

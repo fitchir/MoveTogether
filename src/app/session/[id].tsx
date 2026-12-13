@@ -271,7 +271,11 @@ const styles = StyleSheet.create({
 
   confirmation: {
     alignItems: "center",
+    backgroundColor: colors.primary,
+    borderRadius: radius.xl,
+    padding: spacing.xxl,
     marginBottom: spacing.xl,
+    ...shadows.floating,
   },
 
   confirmationIcon: {
@@ -284,14 +288,14 @@ const styles = StyleSheet.create({
   },
 
   confirmationTitle: {
-    color: colors.primary,
+    color: colors.white,
     fontSize: 27,
     fontWeight: "bold",
     marginTop: spacing.md,
   },
 
   confirmationText: {
-    color: colors.textMuted,
+    color: "#DDEAF7",
     fontSize: 15,
     textAlign: "center",
     marginTop: spacing.xs,
@@ -299,6 +303,8 @@ const styles = StyleSheet.create({
 
   card: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.xl,
     ...shadows.card,
@@ -328,7 +334,7 @@ const styles = StyleSheet.create({
     height: 48,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLight,
     borderRadius: radius.md,
   },
 
@@ -373,7 +379,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: colors.primary,
-    borderRadius: radius.md,
+    borderRadius: radius.round,
     paddingVertical: 15,
     marginTop: spacing.xl,
   },
@@ -392,7 +398,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.primary,
-    borderRadius: radius.md,
+    borderRadius: radius.round,
     paddingVertical: 14,
     marginTop: spacing.md,
   },
