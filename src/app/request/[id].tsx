@@ -71,6 +71,17 @@ function parseFrenchDate(
     day
   );
 }
+function formatTimeInput(value: string) {
+  const digits = value
+    .replace(/\D/g, "")
+    .slice(0, 4);
+
+  if (digits.length <= 2) {
+    return digits;
+  }
+
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
 
 function timeToMinutes(
   value: string
@@ -470,7 +481,7 @@ export default function TrainingRequestScreen() {
               placeholderTextColor={
                 colors.placeholder
               }
-              keyboardType="numbers-and-punctuation"
+              keyboardType="number-pad"
               maxLength={10}
               editable={!sending}
             />
@@ -501,14 +512,14 @@ export default function TrainingRequestScreen() {
                   style={styles.input}
                   value={startTime}
                   onChangeText={(value) => {
-                    setStartTime(value);
+                    setStartTime(formatTimeInput(value));
                     clearValidationError();
                   }}
                   placeholder="18:00"
                   placeholderTextColor={
                     colors.placeholder
                   }
-                  keyboardType="numbers-and-punctuation"
+                  keyboardType="number-pad"
                   maxLength={5}
                   editable={!sending}
                 />
@@ -545,14 +556,14 @@ export default function TrainingRequestScreen() {
                   style={styles.input}
                   value={endTime}
                   onChangeText={(value) => {
-                    setEndTime(value);
+                    setEndTime(formatTimeInput(value));
                     clearValidationError();
                   }}
                   placeholder="19:00"
                   placeholderTextColor={
                     colors.placeholder
                   }
-                  keyboardType="numbers-and-punctuation"
+                  keyboardType="number-pad"
                   maxLength={5}
                   editable={!sending}
                 />
