@@ -121,6 +121,9 @@ Résultat attendu : aucune erreur TypeScript et `21/21 checks passed`.
 - [Résultats des tests](docs/tests.md)
 - [Suivi du projet](docs/suivi.md)
 - [Limites connues](docs/limites-connues.md)
+- [Audit du cahier des charges](docs/audit-cahier-des-charges.md)
+- [Guide de démonstration](docs/demonstration.md)
+- [Captures à fournir](docs/captures/README.md)
 
 ## Sécurité
 

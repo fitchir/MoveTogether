@@ -36,7 +36,7 @@
 
 ## Prochaines tâches
 
-- ajouter et organiser les captures dans `docs/captures` ;
+- ajouter les captures indiquées dans `docs/captures/README.md` ;
 - effectuer le scénario complet de démonstration ;
 - relire le README depuis un poste vierge ;
 - créer la version finale ZIP sans `node_modules` ni `.env`.
